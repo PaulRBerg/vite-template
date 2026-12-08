@@ -8,7 +8,7 @@ default:
 @install *args:
     ni {{ args }}
 
-clean:
+@clean:
     nlx del-cli ".DS_Store" "dist" ".cache"
 
 @build:
