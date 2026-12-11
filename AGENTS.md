@@ -72,6 +72,11 @@ For production, enable bot protection in Challenge mode (or its equivalent) on t
 traffic on public UI routes. Preserve intended machine access to APIs and webhooks and allow verified crawlers where
 applicable. If the configured host and edge offer no equivalent, report the gap.
 
+Every site built from this template needs its own meaningful Open Graph and X media. Replace the starter artwork when
+customizing the site. Publish a matching title, description, and accessible raster image in the initial HTML. Give the
+image an absolute URL, dimensions, and descriptive alt text, and select the large-image card on X. Keep the headline and
+focal artwork inside the central square so mobile crops preserve the message.
+
 For public link previews, allow anonymous `GET` and `HEAD` requests to each shareable page, `/robots.txt` when present,
 and the exact Open Graph and X Card media URLs those pages publish. Configure the exception by method and public path so
 preview clients can read the original HTML and media without cookies or a browser challenge. After deployment, check

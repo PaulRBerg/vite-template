@@ -87,6 +87,16 @@ routes in `src/main.tsx`; production hosting must serve `index.html` for client 
 outside the router, so error recovery retains the selected appearance. The template has no backend or runtime
 environment configuration.
 
+### Link previews
+
+Replace `artwork/social-preview.svg` and update the title, descriptions, and image alt text in `index.html`. Keep the
+headline and main illustration inside the central 630 × 630 square. Export the 1200 × 630 image on macOS with
+`sips -s format png artwork/social-preview.svg --out public/og.png`.
+
+Vercel builds use the production domain in production and the deployment URL for previews. To use a custom domain or
+deploy elsewhere, set `VITE_SITE_URL` to the public origin in the build environment before running `just build`. Local
+builds default to `http://127.0.0.1:5173`.
+
 ## License
 
 Licensed under the [MIT License](./LICENSE.MD).

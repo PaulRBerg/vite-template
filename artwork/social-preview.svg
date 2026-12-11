@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Vite signal graph</title>
+  <desc id="description">A gold lightning bolt connects violet module nodes above the title.</desc>
+  <defs>
+    <radialGradient id="field" cx=".5" cy=".35" r=".75">
+      <stop stop-color="#452764"/>
+      <stop offset=".62" stop-color="#291c40"/>
+      <stop offset="1" stop-color="#191324"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#bba2de" opacity=".22"/>
+    </pattern>
+    <g id="module">
+      <rect x="-17" y="-17" width="34" height="34" rx="8" fill="#372447" stroke="#ad82dd" stroke-width="2"/>
+      <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#c6a2ec"/>
+    </g>
+  </defs>
+  <rect width="1200" height="630" fill="url(#field)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <!-- Parallel traces carry the graph into the landscape margins. -->
+  <g fill="none" stroke="#7d579e" stroke-width="2" opacity=".52">
+    <path d="M0 104h146l132 132h95m-373-90h124l132 132h84M0 188h102l132 132h61"/>
+    <path d="M1200 80h-125L925 230h-80m355-108h-104L946 272h-66m320-108h-84L966 314h-53"/>
+    <path d="M0 498h118l83-83h61m938 83h-118l-83-83h-61"/>
+  </g>
+  <g fill="none" stroke-linejoin="round">
+    <path d="m368 186 112-66 128 64 95-58 126 78-110 90-111-110-136 106-104-104Zm112-66-8 170m231-164 16 168" stroke="#a47acb" stroke-width="3"/>
+    <path d="m368 186 104 104 136-106 111 110 110-90" stroke="#d7aaff" stroke-width="5"/>
+  </g>
+  <g>
+    <use href="#module" x="368" y="186"/><use href="#module" x="480" y="120"/>
+    <use href="#module" x="472" y="290"/><use href="#module" x="703" y="126"/>
+    <use href="#module" x="719" y="294"/><use href="#module" x="829" y="204"/>
+  </g>
+  <!-- The active module, drawn as two offset plates. -->
+  <g transform="translate(604 186) rotate(-8)">
+    <rect x="-59" y="-48" width="118" height="116" rx="23" fill="#21132e" stroke="#a979ce" stroke-width="3"/>
+    <rect x="-61" y="-61" width="118" height="116" rx="23" fill="#ffd074" stroke="#ffe8b5" stroke-width="3"/>
+    <path d="M6-45-32 6h26l-8 36 42-56H2Z" fill="#3c2545"/>
+  </g>
+  <g fill="#fff3df" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700">
+    <text x="600" y="427" font-size="80" letter-spacing="-4">Vite</text>
+    <text x="600" y="522" font-size="96" letter-spacing="-5">signal graph</text>
+  </g>
+</svg>
