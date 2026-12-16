@@ -1,5 +1,6 @@
 # directories
 .serena/
+.vercel
 .vite/
 .cache/
 coverage/
@@ -8,8 +9,7 @@ node_modules/
 
 # files
 .DS_Store
-.env
-.env.*
+.env*
 !.env.example
 *.log
 *.tsbuildinfo

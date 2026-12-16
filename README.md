@@ -84,8 +84,7 @@ storage key for each application. The theme tests use the existing Node Vitest e
 
 The client mounts through React Router with a catch-all route and a styled error boundary with a reload action. Add
 routes in `src/main.tsx`; production hosting must serve `index.html` for client routes. Theme initialization sits
-outside the router, so error recovery retains the selected appearance. The template has no backend or runtime
-environment configuration.
+outside the router, so error recovery retains the selected appearance.
 
 ### Link previews
 
@@ -96,6 +95,72 @@ headline and main illustration inside the central 630 × 630 square. Export the 
 Vercel builds use the production domain in production and the deployment URL for previews. To use a custom domain or
 deploy elsewhere, set `VITE_SITE_URL` to the public origin in the build environment before running `just build`. Local
 builds default to `http://127.0.0.1:5173`.
+
+## Deploy to Vercel
+
+Use the [Vercel CLI](https://vercel.com/docs/cli) from the app root. Sign in with `vercel login` locally. Keep
+`VERCEL_TOKEN` in CI secrets only. Start with a fresh project and credentials. Never copy a template's `.vercel/`,
+environment files or tokens. This workflow needs no Git integration. Decline any repository connection prompt.
+
+### Link the project
+
+Run `vercel whoami` and `vercel teams ls`. Set `TEAM` to the intended team slug and `PROJECT` to the new app name.
+
+```sh
+vercel project inspect "$PROJECT" --scope "$TEAM" --json
+```
+
+Create the project only if inspection reports that it does not exist. Resolve other errors first. If the name is taken,
+choose another or confirm the existing project belongs to this app and skip creation.
+
+```sh
+vercel project create "$PROJECT" --scope "$TEAM"
+vercel link --yes --project "$PROJECT" --scope "$TEAM"
+vercel project inspect "$PROJECT" --scope "$TEAM" --json
+cat .vercel/project.json
+```
+
+Check that `orgId` and `projectId` match the intended team and project before changing settings or deploying. For a new
+project, select the Vite preset and `dist` output directory explicitly.
+
+```sh
+vercel project update "$PROJECT" --framework vite --output-directory dist --scope "$TEAM"
+```
+
+### Optional shared password
+
+**Set access before the first deployment.** Even a plain `vercel deploy` can publish the first build to production. By
+default the site is public. For a private site, run these commands for both environments. Enter a strong, unique
+password at the `AUTH_PASSWORD` prompt.
+
+```sh
+vercel env add AUTH_PROTECTION --value 1 --no-sensitive --environment production,preview --scope "$TEAM"
+vercel env add AUTH_PASSWORD --sensitive --environment production,preview --scope "$TEAM"
+```
+
+Keep these values server-side. Never prefix secrets with `VITE_` or put them in the client bundle, command history or
+logs. A nonempty password enables [Routing Middleware](https://vercel.com/docs/routing-middleware/js-reference) on every
+route, including APIs, media and link previews. With `AUTH_PROTECTION=1`, a missing or empty password returns 503. The
+local Vite development and preview servers and standalone `dist/` files have no gate.
+
+A correct password grants a 30-day, host-only session. Rotate the password and redeploy to invalidate sessions on the
+new deployment. Older deployment URLs retain their original settings. To make the site public, remove both variables and
+redeploy.
+
+### Build and deploy
+
+Set `VITE_SITE_URL` to the public origin in Vercel when prebuilding for a custom domain. Pull the production settings
+before each build. Keep the downloaded files in the ignored `.vercel/` directory.
+
+```sh
+vercel pull --yes --environment=production --scope "$TEAM"
+vercel build --prod --scope "$TEAM"
+vercel deploy --prebuilt --prod --scope "$TEAM"
+```
+
+Verify the production alias points to the ready deployment. For a private site, open it in a fresh browser session.
+Confirm that the password form appears and direct media requests return 401. Try a wrong password, then sign in and
+confirm the app and assets load.
 
 ## License
 

@@ -14,8 +14,7 @@ References: [project overview](./README.md), [dependencies and scripts](./packag
 ## Vite and React
 
 - `src/` is browser code. Do not import Node-only modules, secrets, filesystem access, or server-only Effect services
-  into its module graph. Vite-exposed compile-time values must use the `VITE_` prefix. This template has no runtime
-  environment contract.
+  into its module graph. Vite-exposed compile-time values must use the `VITE_` prefix.
 - React 19 treats `ref` as a prop. Avoid `forwardRef` unless an imperative handle is necessary.
 - React Compiler handles ordinary memoization. Do not add `useMemo` or `useCallback` as performance defaults. Follow
   compiler and hooks rules instead.
@@ -68,6 +67,9 @@ relevant error states.
 
 ### Production verification
 
+Follow the [Vercel deployment guide](./README.md#deploy-to-vercel). On private sites, verify the password gate and skip
+all public bot and link preview exemptions below.
+
 For production, enable bot protection in Challenge mode (or its equivalent) on the host or CDN for suspected automated
 traffic on public UI routes. Preserve intended machine access to APIs and webhooks and allow verified crawlers where
 applicable. If the configured host and edge offer no equivalent, report the gap.
@@ -93,6 +95,7 @@ existing method condition and every existing path. Review the draft with `vercel
 `vercel firewall publish` only after the owner approves the diff. Then request each added path without cookies and check
 its status and content type.
 
-After deploying, open the public origin in a fresh, isolated browser tab without signing in. Check that the expected
-homepage UI renders, such as the “Start where the change is felt.” heading in the template. If the app has client-side
-routes, open a representative route directly on the deployed origin and verify that it renders its expected UI.
+After deploying a public site, open the public origin in a fresh, isolated browser tab without signing in. Check that
+the expected homepage UI renders, such as the “Start where the change is felt.” heading in the template. If the app has
+client-side routes, open a representative route directly on the deployed origin and verify that it renders its expected
+UI.
