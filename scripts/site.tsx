@@ -5,6 +5,7 @@ import { runnerImport } from "vite";
 import type { Plugin } from "vite";
 
 import { showcase, site } from "../src/site.js";
+import { pageHeaders } from "./markdown.js";
 
 export function publicOrigin(env: Record<string, string | undefined>) {
   const host =
@@ -100,6 +101,23 @@ export async function renderHome() {
 export function sitePlugin(origin: string | null, previewOrigin: string): Plugin {
   return {
     name: "site",
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const headers = pageHeaders(
+          request.method,
+          request.url?.split("?")[0] ?? "",
+          request.headers.accept
+        );
+        if (headers.Location) {
+          response.writeHead(307, headers).end();
+          return;
+        }
+        for (const [name, value] of Object.entries(headers)) {
+          response.appendHeader(name, value);
+        }
+        next();
+      });
+    },
     async transformIndexHtml(html, context) {
       const body = context.server ? "" : await renderHome();
       return html

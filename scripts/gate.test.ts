@@ -36,15 +36,45 @@ describe("preview access", () => {
     vi.useRealTimers();
   });
 
-  test("leaves public sites unchanged and fails closed if protection is required", async () => {
+  test("advertises public Markdown and fails closed if protection is required", async () => {
     vi.stubEnv("AUTH_PASSWORD", undefined);
     const response = await visit("/");
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.headers.has("cache-control")).toBe(false);
+    expect(response.headers.get("link")).toContain('</index.md>; rel="alternate"');
+    expect(response.headers.get("vary")).toBe("Accept");
 
     vi.stubEnv("AUTH_PROTECTION", "1");
     expectBlocked(await visit("/"), 503);
+    expectBlocked(await visit("/", { headers: { accept: "text/markdown" } }), 503);
     expectBlocked(await signIn(""), 503);
+  });
+
+  test.each([
+    ["text/markdown", true],
+    ["text/html;q=0.3, text/markdown;q=0.5", true],
+    ["text/html, text/markdown;q=0.5", false],
+    ["text/markdown;q=0, */*", false],
+    ["*/*", false],
+  ])("negotiates public requests for %s", async (accept, markdown) => {
+    vi.stubEnv("AUTH_PASSWORD", undefined);
+    const response = await visit("/?ref=demo", { headers: { accept } });
+    expect(response.status).toBe(markdown ? 307 : 200);
+    expect(response.headers.get("location")).toBe(markdown ? "/index.md" : null);
+    expect(response.headers.get("vary")).toBe("Accept");
+    expect(response.headers.has("x-middleware-next")).toBe(!markdown);
+  });
+
+  test("links the stable Markdown URL back to HTML without redirecting again", async () => {
+    vi.stubEnv("AUTH_PASSWORD", undefined);
+    const response = await visit("/index.md", {
+      method: "HEAD",
+      headers: { accept: "text/markdown" },
+    });
+    expect(response.headers.get("link")).toBe('</>; rel="canonical"');
+    expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("vary")).toBe("Accept");
+    expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 
   test("serves a standalone password form only for HTML navigation", async () => {
@@ -57,11 +87,23 @@ describe("preview access", () => {
     expect(html).not.toContain("Incorrect password");
   });
 
+  test("requires a session before negotiating Markdown", async () => {
+    const response = await visit("/", { headers: { accept: "text/markdown" } });
+    expectBlocked(response, 401);
+    expect(response.headers.has("location")).toBe(false);
+    expect(response.headers.has("link")).toBe(false);
+    expect(response.headers.get("x-robots-tag")).toBe("noindex");
+  });
+
   test.each([
     ["GET", "/og.png"],
     ["HEAD", "/"],
     ["GET", "/assets/index.js"],
     ["GET", "/robots.txt"],
+    ["GET", "/sitemap.xml"],
+    ["GET", "/llms.txt"],
+    ["HEAD", "/index.md"],
+    ["GET", "/favicon.svg"],
     ["POST", "/api/data"],
   ])("blocks %s %s without exposing content", async (method, path) => {
     const response = await visit(path, { method });

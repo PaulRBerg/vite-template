@@ -1,3 +1,5 @@
+import { pageHeaders } from "./scripts/markdown.js";
+
 const encoder = new TextEncoder();
 const maxAgeSeconds = 30 * 24 * 60 * 60;
 const privateHeaders = {
@@ -97,9 +99,17 @@ function hasSession(request: Request, key: CryptoKey) {
 export default async function middleware(request: Request) {
   const password = process.env.AUTH_PASSWORD;
   if (!password) {
-    return process.env.AUTH_PROTECTION === "1"
-      ? new Response(null, { status: 503, headers: privateHeaders })
-      : new Response(null, { headers: passThrough });
+    if (process.env.AUTH_PROTECTION === "1") {
+      return new Response(null, { status: 503, headers: privateHeaders });
+    }
+    const headers = pageHeaders(
+      request.method,
+      new URL(request.url).pathname,
+      request.headers.get("accept") ?? ""
+    );
+    return headers.Location
+      ? new Response(null, { status: 307, headers })
+      : new Response(null, { headers: { ...passThrough, ...headers } });
   }
 
   const key = await crypto.subtle.importKey(
