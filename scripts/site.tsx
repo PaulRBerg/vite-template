@@ -27,7 +27,7 @@ export function publicOrigin(env: Record<string, string | undefined>) {
   return url.origin;
 }
 
-function siteHead(origin: string | null, previewOrigin: string) {
+function siteHead(origin: string | null, previewOrigin: string, hasMarkdown: boolean) {
   const home = `${origin ?? previewOrigin}/`;
   const image = `${previewOrigin}/og.png`;
   const website = {
@@ -42,7 +42,7 @@ function siteHead(origin: string | null, previewOrigin: string) {
     <>
       <title>{site.title}</title>
       <meta content={site.description} name="description" />
-      <link href="/index.md" rel="alternate" type="text/markdown" />
+      {hasMarkdown ? <link href="/index.md" rel="alternate" type="text/markdown" /> : null}
       {origin ? (
         <>
           <link href={home} rel="canonical" />
@@ -121,7 +121,7 @@ export function sitePlugin(origin: string | null, previewOrigin: string): Plugin
     async transformIndexHtml(html, context) {
       const body = context.server ? "" : await renderHome();
       return html
-        .replace("<!--site-head-->", () => siteHead(origin, previewOrigin))
+        .replace("<!--site-head-->", () => siteHead(origin, previewOrigin, !context.server))
         .replace("<!--app-->", () => body);
     },
     generateBundle() {
