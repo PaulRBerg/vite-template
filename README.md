@@ -193,6 +193,10 @@ logs. A nonempty password enables [Routing Middleware](https://vercel.com/docs/r
 route, including APIs, media and link previews. With `AUTH_PROTECTION=1`, a missing or empty password returns 503. The
 local Vite development and preview servers and standalone `dist/` files have no gate.
 
+Run `just test-agent scripts/gate.test.ts` to check the Node.js middleware locally. In Vercel CLI 68.9.0,
+`vercel dev --local` can pass an empty POST body to middleware and reject a correct password. Verify sign-in on the
+private deployment as well.
+
 A correct password grants a 30-day, host-only session. Rotate the password and redeploy to invalidate sessions on the
 new deployment. Older deployment URLs retain their original settings. To make the site public, remove both variables and
 redeploy.

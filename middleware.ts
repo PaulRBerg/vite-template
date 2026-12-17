@@ -1,5 +1,7 @@
 import { pageHeaders } from "./scripts/markdown.js";
 
+export const config = { runtime: "nodejs" };
+
 const encoder = new TextEncoder();
 const maxAgeSeconds = 30 * 24 * 60 * 60;
 const privateHeaders = {
