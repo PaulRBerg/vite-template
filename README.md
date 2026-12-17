@@ -82,9 +82,13 @@ The optional `ThemeControl` offers System, Light, and Dark. `src/lib/theme.ts` v
 current session usable. CSS `color-scheme` and `light-dark()` follow live OS changes in System mode. Customize the
 storage key for each application. The theme tests use the existing Node Vitest environment.
 
-The client mounts through React Router with a catch-all route and a styled error boundary with a reload action. Add
-routes in `src/main.tsx`; production hosting must serve `index.html` for client routes. Theme initialization sits
-outside the router, so error recovery retains the selected appearance.
+The production build prerenders the homepage from the React Router routes in `src/routes.ts`. React hydrates the result
+in `src/main.tsx`. Development renders directly in the browser. Theme initialization precedes both client paths, so the
+error boundary retains the selected appearance. Keep the initial render independent of browser APIs.
+
+The starter publishes only `/`. Vite returns 404 for unknown paths. When adding a route, give it a static entry or a
+host rule for that specific path. For each public page, extend the prerendering, metadata, sitemap, and Markdown in
+`scripts/site.tsx` and the response rules in `scripts/markdown.ts`.
 
 ### Cookie consent
 
@@ -104,15 +108,43 @@ function OptionalFeatures() {
 Load optional scripts only inside the mounted widget. Its effect cleanup should stop tracking and clear its cookies when
 consent changes to `"denied"` or `null` (no saved choice).
 
+### Search and agent discovery
+
+Edit `src/site.ts` to replace the starter identity and showcase copy. The page, its metadata, and the Markdown version
+share these values. The build emits `robots.txt`, `llms.txt`, and `index.md` in `dist/`. The starter allows crawling,
+signals support for search and AI input, and leaves model training unspecified. Review these choices for your site.
+
+Set `VITE_SITE_URL` to your public HTTP or HTTPS origin without a path. Vercel builds fall back to
+`VERCEL_PROJECT_PRODUCTION_URL`, then to `VERCEL_URL` in production only. With a public origin, the build adds the
+canonical link, `WebSite` JSON-LD, and `sitemap.xml`. Without one, it omits those three so a fresh clone can build
+without claiming a domain.
+
+To check a configured build locally, use a reserved test domain.
+
+```sh
+VITE_SITE_URL=https://showcase.example just build
+just preview
+```
+
+In another terminal, inspect the initial HTML and request Markdown.
+
+```sh
+curl -sS -i http://127.0.0.1:5173/
+curl -sS -iL -H 'Accept: text/markdown' http://127.0.0.1:5173/
+```
+
+Vite preview and the public Vercel middleware advertise `/index.md` and `/llms.txt` in the `Link` header. They redirect
+requests that prefer Markdown to `/index.md` and send `Vary: Accept`. Other static hosts can serve the files directly
+and need their own rules for negotiation. On private deployments, the password gate covers all generated files.
+
 ### Link previews
 
-Replace `artwork/social-preview.svg` and update the title, descriptions, and image alt text in `index.html`. Keep the
+Replace `public/favicon.svg` and `artwork/social-preview.svg` and update the image alt text in `src/site.ts`. Keep the
 headline and main illustration inside the central 630 × 630 square. Export the 1200 × 630 image on macOS with
 `sips -s format png artwork/social-preview.svg --out public/og.png`.
 
-Vercel builds use the production domain in production and the deployment URL for previews. To use a custom domain or
-deploy elsewhere, set `VITE_SITE_URL` to the public origin in the build environment before running `just build`. Local
-builds default to `http://127.0.0.1:5173`.
+Preview images use `VITE_SITE_URL` when set. Otherwise, Vercel previews use the deployment URL for the image while
+keeping the production canonical when available. Local builds default to `http://127.0.0.1:5173/og.png`.
 
 ## Deploy to Vercel
 

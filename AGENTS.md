@@ -20,6 +20,10 @@ References: [project overview](./README.md), [dependencies and scripts](./packag
   compiler and hooks rules instead.
 - Mount the shell through React Router with the application error boundary and a reload action. Keep the default router
   error page out of the UI.
+- Keep the initial route safe to render at build time. Match the prerendered HTML during hydration.
+- Keep site identity and shared copy in `src/site.ts`. Follow the
+  [discovery guide](./README.md#search-and-agent-discovery) when you add public routes. Preserve HTTP 404 responses for
+  unknown paths.
 - React Grab runs only in development and activates with `Meta+G`.
 - Render absent UI as `condition ? <Component /> : null`, not boolean coercion chains.
 
@@ -95,7 +99,6 @@ existing method condition and every existing path. Review the draft with `vercel
 `vercel firewall publish` only after the owner approves the diff. Then request each added path without cookies and check
 its status and content type.
 
-After deploying a public site, open the public origin in a fresh, isolated browser tab without signing in. Check that
-the expected homepage UI renders, such as the “Start where the change is felt.” heading in the template. If the app has
-client-side routes, open a representative route directly on the deployed origin and verify that it renders its expected
-UI.
+After deploying a public site, open the public origin in a fresh, isolated browser tab without signing in. Verify the
+expected homepage heading against `src/site.ts`. If the app has client-side routes, open a representative route directly
+on the deployed origin and verify that it renders its expected UI.
