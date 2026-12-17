@@ -86,6 +86,24 @@ The client mounts through React Router with a catch-all route and a styled error
 routes in `src/main.tsx`; production hosting must serve `index.html` for client routes. Theme initialization sits
 outside the router, so error recovery retains the selected appearance.
 
+### Cookie consent
+
+The footer's `CookieConsent` stores a choice under `cookie-consent` in local storage and lets visitors change it. The
+starter ships without tracking or optional cookies. Customize the copy in `src/ui/cookie-consent.tsx` to explain what
+each optional feature does before enabling it.
+
+```tsx
+import { useCookieConsent } from "@/lib/cookie-consent.js";
+
+function OptionalFeatures() {
+  const consent = useCookieConsent();
+  return consent === "granted" ? <OptionalWidget /> : null;
+}
+```
+
+Load optional scripts only inside the mounted widget. Its effect cleanup should stop tracking and clear its cookies when
+consent changes to `"denied"` or `null` (no saved choice).
+
 ### Link previews
 
 Replace `artwork/social-preview.svg` and update the title, descriptions, and image alt text in `index.html`. Keep the

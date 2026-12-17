@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Blocks, CodeXml, Palette, Zap } from "lucide-react";
 
 import { Button } from "@/ui/button.js";
+import { CookieConsent } from "@/ui/cookie-consent.js";
 import { EmailValidationDemo } from "@/ui/email-validation-demo.js";
 import { TemplateDialog } from "@/ui/template-dialog.js";
 import { ThemeControl } from "@/ui/theme-control.js";
@@ -137,6 +138,7 @@ export function App() {
           <p className="font-mono text-xs/5 text-muted">
             public template · client-first · no runtime configuration
           </p>
+          <CookieConsent />
           <a
             className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
             href="#top"
