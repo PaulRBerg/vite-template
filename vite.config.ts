@@ -5,27 +5,27 @@ import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
+import { publicOrigin, sitePlugin } from "./scripts/site.js";
+
 const localServer = { host: "127.0.0.1", port: 5173, strictPort: true };
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ["VITE_SITE_URL", "VERCEL_"]);
-  const deploymentHost =
-    env.VERCEL_ENV === "production"
-      ? env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL
-      : env.VERCEL_URL;
-  const siteUrl = new URL(
-    env.VITE_SITE_URL ||
-      (deploymentHost
-        ? `https://${deploymentHost}`
-        : `http://${localServer.host}:${localServer.port}`)
-  );
-  if (siteUrl.protocol !== "https:" && siteUrl.protocol !== "http:") {
-    throw new Error("VITE_SITE_URL must be an absolute HTTP or HTTPS URL.");
-  }
+  const origin = publicOrigin(env);
+  const previewOrigin =
+    env.VERCEL_ENV === "preview" && env.VERCEL_URL && !env.VITE_SITE_URL
+      ? `https://${env.VERCEL_URL}`
+      : (origin ?? `http://${localServer.host}:${localServer.port}`);
 
   return {
-    define: { "import.meta.env.VITE_SITE_URL": JSON.stringify(siteUrl.origin) },
-    plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+    appType: "mpa",
+    define: { "import.meta.env.VITE_SITE_URL": JSON.stringify(previewOrigin) },
+    plugins: [
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
+      tailwindcss(),
+      sitePlugin(origin, previewOrigin),
+    ],
     build: {
       // Bundle size is not a concern for these apps, so never warn about it.
       chunkSizeWarningLimit: Infinity,
