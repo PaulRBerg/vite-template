@@ -4,13 +4,12 @@ if (import.meta.env.DEV) {
 }
 
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
-import { AppErrorBoundary } from "@/app-error-boundary.js";
-import { App } from "@/app.js";
 import { initializeTheme } from "@/lib/theme.js";
+import { routes } from "@/routes.js";
 
 import "@/styles.css";
 
@@ -22,12 +21,15 @@ if (!(root instanceof HTMLElement)) {
   throw new TypeError("The Vite template root element is missing.");
 }
 
-const router = createBrowserRouter([
-  { Component: App, ErrorBoundary: AppErrorBoundary, path: "*" },
-]);
-
-createRoot(root).render(
+const router = createBrowserRouter(routes);
+const app = (
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>
 );
+
+if (root.hasChildNodes()) {
+  hydrateRoot(root, app);
+} else {
+  createRoot(root).render(app);
+}

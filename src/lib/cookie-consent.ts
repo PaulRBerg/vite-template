@@ -61,5 +61,5 @@ export function setCookieConsent(choice: typeof Choice.Type) {
 }
 
 export function useCookieConsent() {
-  return useSyncExternalStore(subscribe, getConsent);
+  return useSyncExternalStore(subscribe, getConsent, () => null);
 }

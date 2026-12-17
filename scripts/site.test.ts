@@ -1,6 +1,27 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
-import { publicOrigin } from "./site.js";
+import { showcase, site } from "../src/site.js";
+import { homeMarkdown, publicOrigin, renderHome } from "./site.js";
+
+test("the static homepage and Markdown share the showcase before JavaScript runs", async () => {
+  const html = await renderHome();
+  const markdown = homeMarkdown();
+
+  expect(html.match(/<h1\b/gu)).toHaveLength(1);
+  expect(html.match(/<input [^>]*type="email"[^>]*>/u)?.[0]).toContain("disabled");
+  expect(markdown).toMatch(/^# /u);
+  for (const text of [
+    site.title,
+    site.description,
+    showcase.stackTitle,
+    ...showcase.nodes.map((node) => node.detail),
+    showcase.validationSummary,
+  ]) {
+    expect(html).toContain(renderToStaticMarkup(text));
+    expect(markdown).toContain(text);
+  }
+});
 
 describe("public site origin", () => {
   const preview = { VERCEL_ENV: "preview", VERCEL_URL: "branch.example" };

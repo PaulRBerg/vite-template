@@ -1,7 +1,10 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
+import { createMemoryRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { runnerImport } from "vite";
 import type { Plugin } from "vite";
 
-import { site } from "../src/site.js";
+import { showcase, site } from "../src/site.js";
 
 export function publicOrigin(env: Record<string, string | undefined>) {
   const host =
@@ -38,6 +41,7 @@ function siteHead(origin: string | null, previewOrigin: string) {
     <>
       <title>{site.title}</title>
       <meta content={site.description} name="description" />
+      <link href="/index.md" rel="alternate" type="text/markdown" />
       {origin ? (
         <>
           <link href={home} rel="canonical" />
@@ -63,13 +67,59 @@ function siteHead(origin: string | null, previewOrigin: string) {
   );
 }
 
+export function homeMarkdown() {
+  const nodes = showcase.nodes.map(({ name, detail }) => `- **${name}** — ${detail}`);
+  return `# ${site.title}
+
+${site.description}
+
+## ${showcase.stackTitle}
+
+${showcase.stackSummary}
+
+${nodes.join("\n")}
+
+## ${showcase.validationTitle}
+
+${showcase.validationSummary}
+`;
+}
+
+export async function renderHome() {
+  const { module } = await runnerImport<typeof import("../src/routes.js")>("/src/routes.ts", {
+    resolve: { tsconfigPaths: true },
+  });
+  const router = createMemoryRouter(module.routes);
+  try {
+    return renderToString(<RouterProvider router={router} />);
+  } finally {
+    router.dispose();
+  }
+}
+
 export function sitePlugin(origin: string | null, previewOrigin: string): Plugin {
   return {
     name: "site",
-    transformIndexHtml(html) {
-      return html.replace("<!--site-head-->", () => siteHead(origin, previewOrigin));
+    async transformIndexHtml(html, context) {
+      const body = context.server ? "" : await renderHome();
+      return html
+        .replace("<!--site-head-->", () => siteHead(origin, previewOrigin))
+        .replace("<!--app-->", () => body);
     },
     generateBundle() {
+      this.emitFile({ type: "asset", fileName: "index.md", source: homeMarkdown() });
+      this.emitFile({
+        type: "asset",
+        fileName: "llms.txt",
+        source: `# ${site.name}
+
+> ${site.description}
+
+## Pages
+
+- [${site.title}](${origin ?? ""}/index.md)
+`,
+      });
       const robots = "User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\n";
       this.emitFile({
         type: "asset",

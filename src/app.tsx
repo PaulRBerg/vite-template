@@ -1,17 +1,19 @@
 import { ArrowDownRight, ArrowUpRight, Blocks, CodeXml, Palette, Zap } from "lucide-react";
 
+import { useHydrated } from "@/lib/use-hydrated.js";
+import { showcase, site } from "@/site.js";
 import { Button } from "@/ui/button.js";
 import { CookieConsent } from "@/ui/cookie-consent.js";
 import { EmailValidationDemo } from "@/ui/email-validation-demo.js";
 import { TemplateDialog } from "@/ui/template-dialog.js";
 import { ThemeControl } from "@/ui/theme-control.js";
 
-const STACK_NODES = [
-  { detail: "Fast local feedback", icon: Zap, name: "compiler", tone: "amber" },
-  { detail: "Tokens close to the surface", icon: Palette, name: "styles", tone: "violet" },
-  { detail: "Unknown becomes typed", icon: CodeXml, name: "schema", tone: "amber" },
-  { detail: "Accessible interaction", icon: Blocks, name: "runtime", tone: "violet" },
-] as const;
+const nodeIcons = {
+  compiler: Zap,
+  styles: Palette,
+  schema: CodeXml,
+  runtime: Blocks,
+};
 
 function ModuleGraph() {
   return (
@@ -40,6 +42,7 @@ function ModuleGraph() {
 }
 
 export function App() {
+  const hydrated = useHydrated();
   return (
     <main className="min-h-dvh overflow-hidden bg-canvas text-ink">
       <div className="mx-auto grid max-w-7xl border-x border-line">
@@ -55,7 +58,7 @@ export function App() {
               <span className="size-2 bg-amber" />
             </span>
             <span className="font-mono text-xs font-bold tracking-[0.15em] uppercase">
-              Vite template
+              {site.name}
             </span>
           </a>
           <div className="flex items-center gap-4">
@@ -63,7 +66,7 @@ export function App() {
               className="hidden items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus md:inline-flex"
               href="#validation"
             >
-              Try the boundary <ArrowDownRight className="size-4" strokeWidth={1.8} />
+              Try email validation <ArrowDownRight className="size-4" strokeWidth={1.8} />
             </a>
             <ThemeControl />
           </div>
@@ -78,15 +81,12 @@ export function App() {
               React 19 · Vite 8 · Bun
             </p>
             <h1 className="mt-5 max-w-2xl text-5xl/[0.98] font-semibold tracking-[-0.055em] sm:text-6xl/[0.96]">
-              Start where the change is felt.
+              {site.title}
             </h1>
-            <p className="mt-6 max-w-xl text-base/7 text-muted sm:text-lg/8">
-              A public template for applications that treat Vite as a live module and signal
-              graph—not a black box behind a landing page.
-            </p>
+            <p className="mt-6 max-w-xl text-base/7 text-muted sm:text-lg/8">{site.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button nativeButton={false} render={<a href="#validation" />} size="lg">
-                Edit the boundary <ArrowDownRight className="size-4" strokeWidth={1.8} />
+                Try email validation <ArrowDownRight className="size-4" strokeWidth={1.8} />
               </Button>
               <TemplateDialog />
             </div>
@@ -106,27 +106,32 @@ export function App() {
                 Stack nodes
               </p>
               <h2 className="mt-3 text-2xl/8 font-semibold tracking-tight" id="stack-title">
-                Four edges, deliberately kept close.
+                {showcase.stackTitle}
               </h2>
             </div>
-            <p className="max-w-md text-sm/6 text-muted">
-              Each node has one job, a visible input, and a useful connection to the next.
-            </p>
+            <p className="max-w-md text-sm/6 text-muted">{showcase.stackSummary}</p>
           </div>
           <ul className="mt-8 grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
-            {STACK_NODES.map(({ detail, icon: Icon, name, tone }) => (
-              <li
-                className="group min-h-44 border-r border-b border-line bg-paper p-5 transition-colors hover:bg-canvas-deep"
-                key={name}
-              >
-                <Icon
-                  className={tone === "amber" ? "size-5 text-amber-ink" : "size-5 text-violet-ink"}
-                  strokeWidth={1.65}
-                />
-                <h3 className="mt-8 font-mono text-sm font-bold tracking-wide">{name}</h3>
-                <p className="mt-2 text-sm/6 text-muted">{detail}</p>
-              </li>
-            ))}
+            {showcase.nodes.map(({ detail, name }) => {
+              const Icon = nodeIcons[name];
+              return (
+                <li
+                  className="group min-h-44 border-r border-b border-line bg-paper p-5 transition-colors hover:bg-canvas-deep"
+                  key={name}
+                >
+                  <Icon
+                    className={
+                      name === "compiler" || name === "schema"
+                        ? "size-5 text-amber-ink"
+                        : "size-5 text-violet-ink"
+                    }
+                    strokeWidth={1.65}
+                  />
+                  <h3 className="mt-8 font-mono text-sm font-bold tracking-wide">{name}</h3>
+                  <p className="mt-2 text-sm/6 text-muted">{detail}</p>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
@@ -138,12 +143,12 @@ export function App() {
           <p className="font-mono text-xs/5 text-muted">
             public template · client-first · no runtime configuration
           </p>
-          <CookieConsent />
+          {hydrated ? <CookieConsent /> : null}
           <a
             className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
             href="#top"
           >
-            Back to source <ArrowUpRight className="size-4" strokeWidth={1.8} />
+            Back to top <ArrowUpRight className="size-4" strokeWidth={1.8} />
           </a>
         </footer>
       </div>

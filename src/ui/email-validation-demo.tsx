@@ -4,6 +4,8 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 
 import { decodeEmail } from "@/lib/email.js";
+import { useHydrated } from "@/lib/use-hydrated.js";
+import { showcase } from "@/site.js";
 import { Button } from "@/ui/button.js";
 
 type ValidationState =
@@ -12,6 +14,7 @@ type ValidationState =
   | { status: "idle" };
 
 export function EmailValidationDemo() {
+  const hydrated = useHydrated();
   const [state, setState] = useState<ValidationState>({ status: "idle" });
 
   function validateEmail(event: FormEvent<HTMLFormElement>): void {
@@ -42,12 +45,9 @@ export function EmailValidationDemo() {
           Client-only boundary
         </p>
         <h2 className="mt-3 text-2xl/8 font-semibold tracking-tight" id="validation-title">
-          Decode once. Keep the good data.
+          {showcase.validationTitle}
         </h2>
-        <p className="mt-3 max-w-xl text-base/7 text-muted">
-          This form has no endpoint. Effect Schema receives unknown form input at one boundary, then
-          the UI keeps the typed email it decoded.
-        </p>
+        <p className="mt-3 max-w-xl text-base/7 text-muted">{showcase.validationSummary}</p>
       </div>
       <form
         className="grid gap-4 border border-line-strong bg-paper p-5"
@@ -67,6 +67,7 @@ export function EmailValidationDemo() {
               aria-invalid={state.status === "error"}
               autoComplete="email"
               className="min-h-11 w-full border border-line-strong bg-canvas py-2 pr-3 pl-10 text-base transition-colors outline-none placeholder:text-muted focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              disabled={!hydrated}
               id="email"
               inputMode="email"
               name="email"
@@ -75,7 +76,7 @@ export function EmailValidationDemo() {
             />
           </span>
         </label>
-        <Button className="justify-self-start" type="submit" variant="primary">
+        <Button className="justify-self-start" disabled={!hydrated} type="submit" variant="primary">
           Validate locally
         </Button>
         {state.status === "error" ? (
